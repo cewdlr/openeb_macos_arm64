@@ -20,6 +20,18 @@
 
 namespace Metavision {
 #ifdef HAS_HDF5
+namespace {
+// HDF5 2.x replaced H5Dread_chunk with H5Dread_chunk2, which also takes the destination buffer size
+herr_t read_raw_chunk(hid_t dset_id, const hsize_t *offset, std::uint32_t *filters, void *buf, size_t buf_size) {
+#if H5_VERS_MAJOR >= 2
+    return H5Dread_chunk2(dset_id, H5P_DEFAULT, offset, filters, buf, &buf_size);
+#else
+    (void)buf_size;
+    return H5Dread_chunk(dset_id, H5P_DEFAULT, offset, filters, buf);
+#endif
+}
+} // namespace
+
 struct Index {
     Index(size_t id = 0, std::int64_t ts = 0) : id(id), ts(ts) {}
     size_t id;
@@ -155,7 +167,7 @@ private:
         H5Dget_chunk_storage_size(dset_.getId(), offset, &compressed_size);
         if (decoding_cb_) {
             inbuf_.resize(compressed_size);
-            if (H5Dread_chunk(dset_.getId(), H5P_DEFAULT, offset, &filters, inbuf_.data()) < 0) {
+            if (read_raw_chunk(dset_.getId(), offset, &filters, inbuf_.data(), inbuf_.size()) < 0) {
                 return false;
             }
             // Make sure we have enough space to decode events, we will resize to correct size after decoding
@@ -163,10 +175,13 @@ private:
             size_t num_bytes = decoding_cb_(inbuf_.data(), inbuf_.data() + compressed_size, events_.data());
             events_.resize(std::min(num_bytes / sizeof(Metavision::EventCD), num_events_ - offset_));
         } else {
-            events_.resize(std::min(chunk_size_, num_events_ - offset_));
-            if (H5Dread_chunk(dset_.getId(), H5P_DEFAULT, offset, &filters, events_.data()) < 0) {
+            // A raw chunk always holds chunk_size_ elements, even the last (partially filled) one
+            events_.resize(chunk_size_);
+            if (read_raw_chunk(dset_.getId(), offset, &filters, events_.data(),
+                               events_.size() * sizeof(EventType)) < 0) {
                 return false;
             }
+            events_.resize(std::min(chunk_size_, num_events_ - offset_));
         }
         if (timeshift_ > 0) {
             for (auto &ev : events_) {
@@ -284,7 +299,9 @@ private:
         }
         hsize_t offset[1] = {offset_};
         std::uint32_t filters;
-        if (H5Dread_chunk(dset_.getId(), H5P_DEFAULT, offset, &filters, indexes_.data()) < 0) {
+        indexes_.resize(chunk_size_);
+        if (read_raw_chunk(dset_.getId(), offset, &filters, indexes_.data(),
+                           indexes_.size() * sizeof(Index)) < 0) {
             return false;
         }
         const size_t num_indexes = std::min(num_indexes_ - offset_, chunk_size_);
