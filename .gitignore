@@ -1,6 +1,7 @@
 # Build folders
 /_build*/
 /build*/
+/install-arm64/
 
 # Python 
 __pycache__/
