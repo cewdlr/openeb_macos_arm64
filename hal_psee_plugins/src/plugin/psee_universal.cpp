@@ -41,6 +41,8 @@ PluginDiscovery register_treuzell([](Plugin &plugin) {
     tz_cam_discovery->add_usb_id(0x04b4, 0x00f4, 0x19);
     tz_cam_discovery->add_usb_id(0x04b4, 0x00f5, 0x19);
     tz_cam_discovery->add_usb_id(0x1FC9, 0x5838, 0x19);
+    // IDS uEye EVS (e.g. UE-39B0XCP, IMX636): same Treuzell protocol as the EVK4, under IDS's own VID/PID
+    tz_cam_discovery->add_usb_id(0x1409, 0x8E00, 0x19);
 
     // Register live camera discoveries
     auto &fx3_disc = plugin.add_camera_discovery(std::make_unique<Fx3CameraDiscovery>());
