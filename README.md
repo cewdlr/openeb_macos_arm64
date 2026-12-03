@@ -1,6 +1,6 @@
-# OpenEB
+# OpenEB for MacOS / ARM64
 
-OpenEB is the open source project associated with [Metavision SDK](https://docs.prophesee.ai/stable/index.html)
+This is a branch of the official OpenEB package (https://github.com/prophesee-ai/openeb), an open source project associated with [Metavision SDK](https://docs.prophesee.ai/stable/index.html). This branch adds compilation information on MacOS/ARM64 including camera support for the uEye EVS camera.
 
 It enables anyone to get a better understanding of event-based vision, directly interact with events and build
 their own applications or camera plugins. As a camera manufacturer, ensure your customers benefit from the most advanced
