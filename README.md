@@ -20,6 +20,8 @@ enabling to stream data from our event-based cameras and to read recordings of e
 The supported cameras are:
 * EVK3 - VGA/320/HD
 * EVK4 - HD
+* IDS uEye EVS (e.g. UE-39B0XCP, IMX636) - added in this fork, see
+  [Using an IDS uEye EVS camera](#using-an-ids-ueye-evs-camera)
 
 This document describes how to compile and install the OpenEB codebase.
 For further information, refer to our [online documentation](https://docs.prophesee.ai/) where you will find:
@@ -235,6 +237,69 @@ Running the test suite is the best way to verify that your compilation and insta
  * Compile again.  `cmake --build . --config Release -- -j 4`
 
  * Finally, run the test suite:   `ctest --verbose`
+
+## Using an IDS uEye EVS camera
+
+IDS uEye EVS cameras (for example the UE-39B0XCP, Sony/Prophesee IMX636 HD sensor) use the same
+Treuzell USB protocol as the Prophesee EVK4, but they enumerate under IDS's own USB IDs:
+
+| | Vendor ID | Product ID | Interface class / subclass |
+|---|---|---|---|
+| IDS uEye EVS (UE-39B0XCP) | `0x1409` | `0x8E00` | `0xFF` / `0x19` (Treuzell) |
+| Prophesee EVK4 | `0x04b4` | `0x00f4` / `0x00f5` | `0xFF` / `0x19` (Treuzell) |
+
+Upstream OpenEB only looks for Prophesee's IDs, so the camera is not found ("SYSTEMS AVAILABLE" stays empty).
+This fork registers the IDS IDs in the Prophesee plugin
+([`psee_universal.cpp`](hal_psee_plugins/src/plugin/psee_universal.cpp)):
+
+```cpp
+tz_cam_discovery->add_usb_id(0x1409, 0x8E00, 0x19);
+```
+
+No IDS driver or vendor plugin is needed: the camera runs on OpenEB's own `hal_plugin_prophesee`.
+
+### macOS (Apple silicon)
+
+* Build and install OpenEB as usual. The Prophesee plugin links against libusb from Homebrew (`brew install libusb`).
+* No udev rules or kernel driver are needed: macOS does not claim the vendor-specific interface,
+  so the camera can be opened as a normal user.
+* Point the HAL at the installed plugin if it is not in the default location:
+
+  ```bash
+  export MV_HAL_PLUGIN_PATH=<OPENEB_INSTALL_DIR>/lib/metavision/hal/plugins
+  ```
+
+### Linux
+
+The udev rules shipped in `hal_psee_plugins/resources/rules/` do not cover the IDS vendor ID.
+Add a rule so that non-root users can open the camera (not yet tested on Linux):
+
+```bash
+echo 'ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="1409", ATTR{idProduct}=="8e00", MODE="0666"' \
+  | sudo tee /etc/udev/rules.d/99-ids-evs.rules
+sudo udevadm control --reload-rules
+sudo udevadm trigger
+```
+
+### Checking the camera
+
+```bash
+metavision_platform_info     # should list "IDS Imaging Development Systems GmbH IMX636 HD"
+metavision_viewer            # live view; SPACE records a RAW file, q quits
+```
+
+From Python:
+
+```python
+from metavision_hal import DeviceDiscovery
+print(DeviceDiscovery.list())   # e.g. ['Prophesee:hal_plugin_prophesee:4108867928']
+```
+
+Notes:
+* Only one process can use the camera at a time. Close other software (IDS tools, other event-camera
+  libraries) before opening it with OpenEB.
+* The serial reported by OpenEB (e.g. `4108867928`) can be longer than the one shown by other tools (e.g. `08867928`).
+* The camera reports the EVT3 (default) and EVT21 data formats.
 
 ## Compiling on Windows
 
