@@ -23,6 +23,9 @@ The supported cameras are:
 * IDS uEye EVS (e.g. UE-39B0XCP, IMX636) - added in this fork, see
   [Using an IDS uEye EVS camera](#using-an-ids-ueye-evs-camera)
 
+> **macOS arm64 (Apple silicon):** this fork builds natively on macOS. The changes and the build recipe are described in
+> [README_macOS_arm64.md](README_macOS_arm64.md).
+
 This document describes how to compile and install the OpenEB codebase.
 For further information, refer to our [online documentation](https://docs.prophesee.ai/) where you will find:
 * [tutorials](https://docs.prophesee.ai/stable/tutorials/index.html) on getting started in C++ or Python,
