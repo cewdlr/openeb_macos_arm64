@@ -222,7 +222,16 @@ if (COMPILE_PYTHON3_BINDINGS OR BUILD_TESTING)
 endif ()
 
 # OpenCV
-find_package(OpenCV COMPONENTS core highgui imgproc videoio imgcodecs calib3d objdetect REQUIRED)
+# OpenCV 5 split calib3d into calib, geometry and stereo. Look for OpenCV without components first to get its
+# version, then ask for the module names that exist in that version.
+find_package(OpenCV REQUIRED)
+if (OpenCV_VERSION VERSION_GREATER_EQUAL 5.0)
+    set(_openeb_opencv_components core highgui imgproc videoio imgcodecs calib geometry stereo objdetect)
+else ()
+    set(_openeb_opencv_components core highgui imgproc videoio imgcodecs calib3d objdetect)
+endif ()
+find_package(OpenCV COMPONENTS ${_openeb_opencv_components} REQUIRED)
+message(STATUS "Found OpenCV ${OpenCV_VERSION} in ${OpenCV_DIR}")
 
 # HDF5
 if (NOT ANDROID AND NOT HDF5_DISABLED)

@@ -21,3 +21,9 @@ out/
 
 # Generated open source license RST file
 doc/source/open_source_licenses.rst
+
+# Windows build output
+build-win64/
+build-win64-*.log
+install-debug.log
+install-release.log

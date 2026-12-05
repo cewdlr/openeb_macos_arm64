@@ -19,7 +19,7 @@
 #include <thread>
 #include <boost/program_options.hpp>
 #include <opencv2/highgui/highgui.hpp>
-#if CV_MAJOR_VERSION >= 4
+#if CV_MAJOR_VERSION == 4 // the C API headers were removed in OpenCV 5
 #include <opencv2/highgui/highgui_c.h>
 #endif
 #include <opencv2/imgproc.hpp>
@@ -357,7 +357,7 @@ int main(int argc, char *argv[]) {
         cv::resizeWindow(cd_window_name, geometry.get_width(), geometry.get_height());
         cv::moveWindow(cd_window_name, 0, 0);
 #if (CV_MAJOR_VERSION == 3 && (CV_MINOR_VERSION * 100 + CV_SUBMINOR_VERSION) >= 408) || \
-    (CV_MAJOR_VERSION == 4 && (CV_MINOR_VERSION * 100 + CV_SUBMINOR_VERSION) >= 102)
+    (CV_MAJOR_VERSION == 4 && (CV_MINOR_VERSION * 100 + CV_SUBMINOR_VERSION) >= 102) || CV_MAJOR_VERSION >= 5
         cv::setWindowProperty(cd_window_name, cv::WND_PROP_TOPMOST, 1);
 #endif
 
@@ -410,7 +410,7 @@ int main(int argc, char *argv[]) {
                     cv::resizeWindow(calib_window_name, geometry.get_width(), geometry.get_height());
                     cv::moveWindow(calib_window_name, 0, geometry.get_height());
 #if (CV_MAJOR_VERSION == 3 && (CV_MINOR_VERSION * 100 + CV_SUBMINOR_VERSION) >= 408) || \
-    (CV_MAJOR_VERSION == 4 && (CV_MINOR_VERSION * 100 + CV_SUBMINOR_VERSION) >= 102)
+    (CV_MAJOR_VERSION == 4 && (CV_MINOR_VERSION * 100 + CV_SUBMINOR_VERSION) >= 102) || CV_MAJOR_VERSION >= 5
                     cv::setWindowProperty(calib_window_name, cv::WND_PROP_TOPMOST, 1);
 #endif
                     cv::createTrackbar(calib_trackbar_name, calib_window_name, nullptr, 10, onTrackbarCallback, &data);

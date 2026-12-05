@@ -1,0 +1,18 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index b7fd7a4..c3248a5 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -39,7 +39,12 @@ endif()
+ set(CMAKE_CXX_STANDARD 14)
+ set(CMAKE_CXX_STANDARD_REQUIRED ON)
+ 
+-find_package(HDF5 REQUIRED)
++# When built inside OpenEB, HDF5 was already found by the parent project. Looking it up again fails with
++# HDF5 2.x: FindHDF5 then loads hdf5-config.cmake, which refuses to run because the parent's FindHDF5 call
++# already created hdf5::h5diff ("Some (but not all) targets in this export set were already defined").
++if(NOT HDF5_FOUND)
++    find_package(HDF5 REQUIRED)
++endif()
+ 
+ # libhdf5_ecf_codec
+ add_library(hdf5_ecf_codec SHARED ecf_codec.cpp)

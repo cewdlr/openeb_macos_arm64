@@ -51,7 +51,9 @@
 //M*/
 
 #include <opencv2/videoio.hpp>
+#if CV_MAJOR_VERSION < 5 // the C API headers were removed in OpenCV 5
 #include <opencv2/core/types_c.h>
+#endif
 
 #include "metavision/sdk/base/utils/sdk_log.h"
 #include "metavision/sdk/core/utils/video_writer.h"
@@ -81,6 +83,14 @@ inline T castParameterTo(int paramValue) {
 
 #define CV_FOURCC(c1, c2, c3, c4) (((c1)&255) + (((c2)&255) << 8) + (((c3)&255) << 16) + (((c4)&255) << 24))
 
+// C API error codes used by the bundled OpenCV sources; OpenCV 5 removed them together with types_c.h
+#ifndef CV_StsOutOfRange
+#define CV_StsOutOfRange ::cv::Error::StsOutOfRange
+#endif
+#ifndef CV_StsBadArg
+#define CV_StsBadArg ::cv::Error::StsBadArg
+#endif
+
 namespace cv45 {
 
 using String    = ::cv::String;
@@ -93,13 +103,9 @@ using Mat              = ::cv::Mat;
 using ParallelLoopBody = ::cv::ParallelLoopBody;
 using Range            = ::cv::Range;
 
-namespace Error {
-enum Code {
-    StsAssert       = ::cv::Error::StsAssert,
-    StsOutOfRange   = ::cv::Error::StsOutOfRange,
-    StsVecLengthErr = ::cv::Error::StsVecLengthErr
-};
-}
+// Use OpenCV's own error codes: since OpenCV 5, cv::error() takes a cv::Error::Code instead of an int, so a
+// separate enum here no longer converts.
+namespace Error = ::cv::Error;
 
 using ::cv::error;
 using ::cv::format;
@@ -343,6 +349,16 @@ cv::String VideoWriter::getBackendName() const {
 #endif
 }
 
+#if CV_MAJOR_VERSION >= 5
+// OpenCV 5: cv::VideoWriter::write returns whether the frame was written
+bool VideoWriter::write(cv::InputArray image) {
+    if (writer_) {
+        writer_->write(image);
+        return true;
+    }
+    return cv::VideoWriter::write(image);
+}
+#else
 void VideoWriter::write(cv::InputArray image) {
     if (writer_) {
         writer_->write(image);
@@ -354,6 +370,7 @@ void VideoWriter::write(cv::InputArray image) {
     cv::VideoWriter::write(image);
 #endif
 }
+#endif
 
 VideoWriter &VideoWriter::operator<<(const cv::Mat &image) {
     if (writer_) {

@@ -176,8 +176,14 @@ public:
 
     The function/method writes the specified image to video file. It must have the same size as has
     been specified when opening the video writer.
+
+    With OpenCV 5 the function returns whether the frame was written, like cv::VideoWriter::write.
      */
+#if CV_MAJOR_VERSION >= 5
+    virtual bool write(cv::InputArray image);
+#else
     virtual void write(cv::InputArray image);
+#endif
 
     /** @brief Sets a property in the VideoWriter.
 
