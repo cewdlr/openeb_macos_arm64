@@ -3,8 +3,10 @@
 # Prerequisites
 #   - Visual Studio 2026 (or 2022) with the C++ workload; its bundled CMake is used
 #   - OpenCV 5 prebuilt package extracted to $OpenCVDir (folder with OpenCVConfig.cmake)
-#   - vcpkg in $VcpkgDir; the other dependencies are listed in $DepsDir\vcpkg.json and installed with
+#   - vcpkg in $VcpkgDir; the other dependencies are listed in vcpkg-openeb-opencv5.json (next to this script),
+#     copied to $DepsDir\vcpkg.json and installed with
 #       cd $DepsDir; & $VcpkgDir\vcpkg.exe install --triplet x64-windows --x-install-root=installed
+#   - see README_Windows_OpenCV5.md at the top of the repository
 #
 # Usage (from any folder):
 #   powershell -ExecutionPolicy Bypass -File C:\dev\openeb_mod\utils\windows\11\build_openeb_opencv5.ps1

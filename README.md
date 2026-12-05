@@ -26,6 +26,11 @@ The supported cameras are:
 > **macOS arm64 (Apple silicon):** this fork builds natively on macOS. The changes and the build recipe are described in
 > [README_macOS_arm64.md](README_macOS_arm64.md).
 
+> **Windows 11 with OpenCV 5:** this fork also builds on Windows against OpenCV 5.0 (instead of the OpenCV 4 used
+> upstream and by the Metavision SDK installer), with Visual Studio 2026 and current vcpkg dependencies (HDF5 2.x,
+> protobuf 6, Boost 1.92). Setup, build script and run-time environment are described in
+> [README_Windows_OpenCV5.md](README_Windows_OpenCV5.md). The changes still build with OpenCV 4.
+
 This document describes how to compile and install the OpenEB codebase.
 For further information, refer to our [online documentation](https://docs.prophesee.ai/) where you will find:
 * [tutorials](https://docs.prophesee.ai/stable/tutorials/index.html) on getting started in C++ or Python,
@@ -271,6 +276,17 @@ No IDS driver or vendor plugin is needed: the camera runs on OpenEB's own `hal_p
   ```bash
   export MV_HAL_PLUGIN_PATH=<OPENEB_INSTALL_DIR>/lib/metavision/hal/plugins
   ```
+
+### Windows 11
+
+* Tested with the OpenCV 5 build of this fork ([README_Windows_OpenCV5.md](README_Windows_OpenCV5.md)):
+  `metavision_platform_info` lists the camera through `hal_plugin_prophesee`.
+* Driver: the test machine already had the driver installed by the IDS uEye EVS software. Without it, the
+  device needs a WinUSB driver like the Prophesee EVKs (see [Camera Plugins](#camera-plugins)); by analogy
+  `wdi-simple.exe -n "uEye EVS" -m "IDS" -v 0x1409 -p 0x8E00` (not tested).
+* The IDS and other vendor installers set a system-wide `MV_HAL_PLUGIN_PATH` to their own plugins, which are
+  built for the commercial Metavision SDK. Set a user-level `MV_HAL_PLUGIN_PATH` to this fork's plugins
+  (`<OPENEB_INSTALL_DIR>\lib\metavision\hal\plugins`); the user value takes precedence.
 
 ### Linux
 
